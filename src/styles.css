@@ -1,0 +1,22 @@
+:root {
+  color-scheme: dark;
+  --base: #06080E; --ink: #F5F8FF; --body: #A9B8D0; --line: rgba(255, 255, 255, .1);
+  --blue: #2C7DEB; --blue-2: #6FA9F5; --orange: #FF7A45; --amber: #FFB53D; --green: #9ED337;
+  --display: "Red Hat Display Variable", "Red Hat Display", system-ui, sans-serif;
+  --text: "Red Hat Text Variable", "Red Hat Text", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--base); color: var(--body); font: 400 18px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; } i { font-style: normal; }
+main { overflow-x: clip; }
+h1, h2 { font-family: var(--display); font-weight: 850; letter-spacing: -.04em; line-height: 1; color: var(--ink); text-wrap: balance; }
+.house { width: 24px; height: 24px; flex: none; }
+.t-blue path { fill: var(--blue); } .t-orange path { fill: var(--orange); } .t-amber path { fill: var(--amber); } .t-green path { fill: var(--green); }
+
+/* Temporary frame around the first piece */
+.wip { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+.wip h1 { font-size: clamp(52px, 9vw, 132px); } .wip.end { min-height: 60svh; }
+.wip i { width: 2px; height: 74px; margin-top: 10px; background: linear-gradient(var(--amber), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 60%, 100% { transform: scaleY(1); opacity: 0; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
