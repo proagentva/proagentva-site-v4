@@ -46,8 +46,7 @@ export default function OwnApps() {
         tl.to(arv, rest(1), 12.9).to(crm, rest(-1), 12.9);
       } else {
         const w = () => stage.offsetWidth;
-        tl.set(q(".slot-r"), { x: w }, 0);
-        tl.to(q(".slot-l"), { x: () => -w(), duration: 1 }, 6.9).to(q(".slot-r"), { x: 0, duration: 1 }, 6.9);
+        tl.to(q(".slot-l"), { x: () => -w(), duration: 1 }, 6.9).fromTo(q(".slot-r"), { x: w }, { x: 0, duration: 1, immediateRender: true }, 6.9);
       }
       tl.fromTo(q(".glow-l"), { opacity: 0.35 }, { opacity: 1 }, 0.5).to(q(".glow-l"), { opacity: 0.25 }, 8.6);
       tl.fromTo(q(".glow-r"), { opacity: 0.35 }, { opacity: 0.15 }, 0.5).to(q(".glow-r"), { opacity: 1 }, 8.6);
