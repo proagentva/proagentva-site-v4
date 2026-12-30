@@ -1,5 +1,7 @@
 # Pro Agent VA website, version 4
 
+Current: 4.1. Every change is listed in `CHANGELOG.md`.
+
 Dark, scroll-driven homepage. Vite, React, GSAP ScrollTrigger. Pushing to `main` updates https://proagentva-site-v4.vercel.app
 
 - `src/App.jsx`: section order
