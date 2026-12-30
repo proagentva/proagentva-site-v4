@@ -1,5 +1,5 @@
 .apps { position: relative; height: 760vh; }
-.apps-stage { --w: min(30.5vw, 65vh, 580px); position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr minmax(0, 31vw) 1fr; align-items: center; justify-items: center; gap: 1.6vw; padding: 0 2vw; overflow: hidden; perspective: 1500px; }
+.apps-stage { --w: min(30.5vw, (100vh - 136px) / 1.3, 580px); position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr minmax(0, 31vw) 1fr; align-items: center; justify-items: center; gap: 1.6vw; padding: 84px 2vw 12px; overflow: hidden; perspective: 1500px; }
 .glow-l, .glow-r { position: absolute; width: 62vw; height: 92vh; top: 4vh; border-radius: 50%; pointer-events: none; }
 .glow-l { left: -20vw; background: radial-gradient(closest-side, rgba(255, 122, 69, .34), transparent); }
 .glow-r { right: -20vw; background: radial-gradient(closest-side, rgba(44, 125, 235, .42), transparent); }
@@ -69,7 +69,7 @@
 }
 
 /* Reduced motion: everything finished and side by side, no pinning */
-.still.apps { height: auto; } .still .apps-stage { position: static; height: auto; padding-block: 90px; overflow: visible; perspective: none; }
+.still.apps { height: auto; } .still .apps-stage { position: static; height: auto; padding: 90px 2vw; overflow: visible; perspective: none; }
 .still .say { grid-area: auto; margin-bottom: 40px; } .still .chip { display: none; } .still .ghost, .still .caret { display: none; } .still .typed::after { content: "128 Maple St, Baltimore"; }
 .still .l-main { left: calc((100% + 1em) * 2 / 3 + .7em); } .still .tag i:not(:last-child) { display: none; }
 @media (max-width: 899px) { .still .slot-r { grid-row: 3; margin-top: 30px; } .still .slot { grid-column: 1; } }
