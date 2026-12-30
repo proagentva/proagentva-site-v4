@@ -5,7 +5,7 @@ import { HOUSE } from "./House";
 // A thick glass infinity sign with light and work flowing through it, drawn on
 // a canvas. `drive` is a plain object the scroll scene changes:
 // grow 0 to 1 pours the stream out of the middle, spin turns it (radians).
-const N = 240, P = 460;
+const N = 120, P = 300;
 const BLUE = [62, 143, 255], ICE = [214, 232, 255], ORANGE = [255, 122, 60];
 const ICONS = [
   "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z",
@@ -28,7 +28,8 @@ const PATH = (() => {
   for (let i = 0; i <= N; i++) { const L = (i / N) * len[1200]; while (j < 1199 && len[j + 1] < L) j++; out.push(raw[j]); }
   return out;
 })();
-const BITS = Array.from({ length: P }, (_, i) => ({ s: (i * 0.618034) % 1, off: Math.sin(i * 12.9) * 0.82, v: 0.75 + ((i * 7) % 10) / 18, r: 0.5 + ((i * 13) % 10) / 9 }));
+const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+const BITS = Array.from({ length: P }, (_, i) => ({ s: (i + rnd(i, 1)) / P, off: rnd(i, 2) * 1.7 - 0.85, v: 0.75 + rnd(i, 3) * 0.55, r: 0.5 + rnd(i, 4) * 0.9 }));
 
 export default function FlowLoop({ drive }) {
   const ref = useRef(null);
@@ -37,13 +38,16 @@ export default function FlowLoop({ drive }) {
     let W = 0, H = 0, dpr = 1, on = false;
     // One soft dot per colour step, drawn once and reused.
     const dots = Array.from({ length: 13 }, (_, i) => {
-      const c = document.createElement("canvas"); c.width = c.height = 32;
+      const c = document.createElement("canvas"); c.width = 96; c.height = 32;
       const g = c.getContext("2d"), col = mix(tint(i / 12), [255, 255, 255], 0.45), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      f.addColorStop(0, "#fff"); f.addColorStop(0.3, rgb(col, 0.95)); f.addColorStop(1, rgb(tint(i / 12), 0)); g.fillStyle = f; g.fillRect(0, 0, 32, 32);
+      f.addColorStop(0, "#fff"); f.addColorStop(0.3, rgb(col, 0.95)); f.addColorStop(1, rgb(tint(i / 12), 0)); g.fillStyle = f;
+      // The head sits on the right, with a tail fading out to the left.
+      g.save(); g.translate(48, 0); g.scale(3, 1); g.translate(-16, 0); g.globalAlpha = 0.55; g.fillRect(0, 0, 32, 32); g.restore();
+      g.clearRect(80, 0, 16, 32); g.translate(64, 0); g.fillRect(0, 0, 32, 32);
       return c;
     });
     const haze = document.createElement("canvas"), hz = haze.getContext("2d");
-    const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; haze.width = Math.ceil(W / 7); haze.height = Math.ceil(H / 7); };
+    const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 1.25); W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; haze.width = Math.ceil(W / 7); haze.height = Math.ceil(H / 7); };
 
     const draw = (time) => {
       const { grow, spin } = drive;
@@ -62,13 +66,13 @@ export default function FlowLoop({ drive }) {
       const z = haze.width / W;
       hz.setTransform(1, 0, 0, 1, 0, 0); hz.clearRect(0, 0, haze.width, haze.height); hz.setTransform(z, 0, 0, z, haze.width / 2, haze.height / 2);
       hz.lineCap = hz.lineJoin = "round"; hz.strokeStyle = paint; hz.globalCompositeOperation = "lighter";
-      hz.beginPath(); for (let i = 0; i <= end; i += 2) hz[i ? "lineTo" : "moveTo"](pts[i][0], pts[i][1]);
+      hz.beginPath(); for (let i = 0; i <= end; i++) hz[i ? "lineTo" : "moveTo"](pts[i][0], pts[i][1]);
       for (let k = 0; k < 12; k++) { hz.lineWidth = T * (0.9 + k * 0.36); hz.globalAlpha = 0.075 * (1 - k / 13); hz.stroke(); }
       ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; ctx.imageSmoothingQuality = "high"; ctx.drawImage(haze, -W / 2, -H / 2, W, H);
       // The far half first, so the sign crosses over itself. The near half overlaps
       // it by one step, which hides the join.
       const q = N / 4, far = cy >= 0 ? [[q, 3 * q]] : [[0, q], [3 * q, N]], near = cy >= 0 ? [[0, q], [3 * q, N]] : [[q, 3 * q]];
-      const place = (s, off) => { const f = s * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a[0] + dx * u - (dy / l) * off, a[1] + dy * u + (dx / l) * off, a[2], (a[3] + 1) / 2]; };
+      const place = (s, off) => { const f = s * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a[0] + dx * u - (dy / l) * off, a[1] + dy * u + (dx / l) * off, a[2], (a[3] + 1) / 2, dx / l, dy / l]; };
       for (const part of [far, near]) {
         const runs = part.map(([a, b]) => (part === near ? [Math.max(0, a - 1), Math.min(b + 1, end, N)] : [a, Math.min(b, end)])).filter(([a, b]) => b > a);
         ctx.globalCompositeOperation = "source-over";
@@ -80,12 +84,12 @@ export default function FlowLoop({ drive }) {
         for (const p of BITS) {
           const s = (p.s + time * 0.062 * p.v) % 1;
           if (!here(s)) continue;
-          // A short tail behind each spark makes the stream read as moving.
-          for (let k = 0; k < 5; k++) {
-            const [x, y, d, u] = place(Math.max(0, s - k * 0.004), p.off * T * 0.36), r = T * 0.088 * p.r * d * (1 - k * 0.15);
-            ctx.globalAlpha = 0.9 - k * 0.18; ctx.drawImage(dots[Math.round(u * 12)], x - r, y - r, r * 2, r * 2);
-          }
+          // Each spark is a small comet, turned to face the way it's going.
+          const [x, y, d, u, dx, dy] = place(s, p.off * T * 0.36), r = T * 0.1 * p.r * d;
+          ctx.setTransform(dpr * dx, dpr * dy, -dpr * dy, dpr * dx, (W / 2 + x) * dpr, (H / 2 + y) * dpr);
+          ctx.drawImage(dots[Math.round(u * 12)], -r * 5, -r, r * 6, r * 2);
         }
+        ctx.setTransform(dpr, 0, 0, dpr, (W / 2) * dpr, (H / 2) * dpr);
         // The work itself: calls, texts, houses, money, email, done.
         ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
         for (let i = 0; i < 12; i++) {
@@ -97,16 +101,19 @@ export default function FlowLoop({ drive }) {
         }
       }
       // A bright head leads the stream while it is still pouring out.
-      if (end < N) { const [x, y] = pts[end], u = Math.round(((pts[end][3] + 1) / 2) * 12); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; for (const r of [T * 1.5, T * 0.8]) ctx.drawImage(dots[u], x - r, y - r, r * 2, r * 2); }
+      if (end < N) { const [x, y] = pts[end], u = Math.round(((pts[end][3] + 1) / 2) * 12); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; for (const r of [T * 1.5, T * 0.8]) ctx.drawImage(dots[u], 64, 0, 32, 32, x - r, y - r, r * 2, r * 2); }
       ctx.globalAlpha = 1;
     };
 
     size();
     const ro = new ResizeObserver(() => { size(); if (still) draw(2); }); ro.observe(cv);
     if (still) { drive.grow = 1; drive.spin = 0; draw(2); return () => ro.disconnect(); }
+    // Draw it once while it is still off screen, so its first appearance is smooth.
+    const warm = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; warm.disconnect(); const g = drive.grow; drive.grow = 1; draw(0); drive.grow = g; }, { rootMargin: "200% 0px" });
+    warm.observe(cv);
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting === on) return; on = e.isIntersecting; gsap.ticker[on ? "add" : "remove"](draw); });
     io.observe(cv);
-    return () => { ro.disconnect(); io.disconnect(); gsap.ticker.remove(draw); };
+    return () => { ro.disconnect(); warm.disconnect(); io.disconnect(); gsap.ticker.remove(draw); };
   }, [drive]);
   return <canvas ref={ref} className="loop" aria-hidden="true" />;
 }
