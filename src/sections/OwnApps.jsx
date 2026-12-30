@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { calm, count, gsap, ScrollTrigger, type, useIso, whenNear } from "../lib/motion";
+import { calm, count, gsap, type, useIso, whenNear } from "../lib/motion";
 import GetArv, { ADDRESS } from "./GetArv";
 import CrmPro from "./CrmPro";
 import "./own-apps.css";
@@ -114,7 +114,6 @@ export default function OwnApps() {
       tl.to({}, { duration: 0.9 }, 13.9);
       if (wide) tl.to(q(".slot-l"), { xPercent: 4 }, 0.5).to(q(".slot-l"), { xPercent: 0 }, 6.5).to(q(".slot-r"), { xPercent: -4 }, 8.6).to(q(".slot-r"), { xPercent: 0 }, 12.9);
     });
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => mm.revert();
     });
   }, []);
