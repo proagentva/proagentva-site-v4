@@ -1,7 +1,9 @@
-// Google Analytics 4 + Meta Pixel. Both stay off until their IDs are set as
-// Vercel environment variables: VITE_GA4_ID (G-XXXXXXX) and VITE_META_PIXEL_ID.
+// Google Analytics 4, Meta Pixel and Microsoft Clarity. Each stays off until its
+// ID is set as a Vercel environment variable: VITE_GA4_ID (G-XXXXXXX),
+// VITE_META_PIXEL_ID and VITE_CLARITY_ID.
 const GA4_ID = import.meta.env.VITE_GA4_ID;
 const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
+const CLARITY_ID = import.meta.env.VITE_CLARITY_ID;
 
 let started = false;
 
@@ -39,6 +41,22 @@ export function initAnalytics() {
     window.fbq("track", "PageView");
   }
 
+  if (CLARITY_ID) {
+    window.clarity = window.clarity || function clarity() { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    loadScript(`https://www.clarity.ms/tag/${CLARITY_ID}`);
+  }
+
+  // Which buttons people use: audit links, phone, email and the calendar.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.("a[href]"), href = a?.getAttribute("href");
+    if (!href) return;
+    const place = a.closest("section, header, footer")?.id || a.closest("header, footer")?.tagName.toLowerCase() || "page";
+    if (href === "#audit") trackEvent("cta_click", { place });
+    else if (href.startsWith("tel:")) trackEvent("phone_click", { place });
+    else if (href.startsWith("mailto:")) trackEvent("email_click", { place });
+    else if (href.includes("calendly.com")) trackEvent("calendar_click", { place });
+  });
+
   // Calendly reports a booking to the embedding page with postMessage.
   window.addEventListener("message", (e) => {
     if (e.origin !== "https://calendly.com") return;
@@ -54,10 +72,13 @@ export function trackPageView() {
 export function trackConversion(name) {
   if (typeof window === "undefined") return;
   if (window.gtag) window.gtag("event", name === "discovery_call_booked" ? "book_appointment" : "generate_lead", { method: name });
+  if (window.clarity) window.clarity("event", name);
   if (window.fbq) window.fbq("track", name === "discovery_call_booked" ? "Schedule" : "Lead");
 }
 
 // Generic event (e.g. scroll depth, tier picker clicks).
 export function trackEvent(name, params = {}) {
-  if (typeof window !== "undefined" && window.gtag) window.gtag("event", name, params);
+  if (typeof window === "undefined") return;
+  if (window.gtag) window.gtag("event", name, params);
+  if (window.clarity) window.clarity("event", name);
 }

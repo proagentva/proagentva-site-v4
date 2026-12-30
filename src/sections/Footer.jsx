@@ -1,7 +1,5 @@
 import { ADDRESS, EMAIL, PHONES, SOCIALS } from "../lib/contact";
 
-const V2 = "https://proagentva-site-design6-pro-agent-va.vercel.app";
-
 export default function Footer() {
   return (
     <footer className="foot">
@@ -11,7 +9,7 @@ export default function Footer() {
         <div><h2>Follow</h2>{SOCIALS.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>
         <div><h2>Contact</h2>{PHONES.map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.label} {p.display}</a>)}<a href={`mailto:${EMAIL}`}>{EMAIL}</a><p>{ADDRESS}</p></div>
       </div>
-      <div className="wrap foot-end"><span>© 2026 Pro Agent VA Services</span><span><a href={`${V2}/privacy-policy`}>Privacy</a><a href={`${V2}/terms`}>Terms</a></span></div>
+      <div className="wrap foot-end"><span>© 2026 Pro Agent VA Services</span><span><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a></span></div>
     </footer>
   );
 }

@@ -1,4 +1,5 @@
-import { count, scrubbed, show, useScene } from "../lib/motion";
+import { scrubbed, show, useScene } from "../lib/motion";
+import { Tick } from "../ui/House";
 import "./how.css";
 
 const STEPS = [
@@ -8,7 +9,13 @@ const STEPS = [
   { t: "Improve", s: "We check the work, report the numbers and fix what's slow.", x: 216, y: 396, r: 100, c: ["#D6F38E", "#9ED337", "#4F7B0D"], from: [-600, 380] },
 ];
 const BONDS = [[0, 1], [1, 2], [2, 3], [3, 0]];
-const MONTHS = 12, usd = (n) => `$${(Math.round(n / 1000) * 1000).toLocaleString("en-US")}`;
+const SHIFT = [
+  ["New seller leads", "Wait in your inbox", "Answered and logged"],
+  ["Old leads", "Forgotten after one call", "On a follow-up plan"],
+  ["Your CRM", "Duplicates and gaps", "Clean and up to date"],
+  ["Contracts", "Chased at the last minute", "Tracked to closing"],
+  ["Your numbers", "You have to ask around", "One regular report"],
+];
 
 export default function HowItWorks() {
   const root = useScene(({ el, q, wide }) => {
@@ -23,18 +30,21 @@ export default function HowItWorks() {
     });
     show(tl, q(".b3"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 3.85);
     tl.fromTo(q(".mol"), { rotate: -14, svgOrigin: "300 300" }, { rotate: 0, duration: 3.9, ease: "none" }, 0);
-    // The four pull into one piece, which floats left as the chart comes in.
+    // The four pull into one piece, which floats left as the before and after comes in.
     tl.to(q(".lab"), { opacity: 0, duration: 0.25 }, 4.5);
     STEPS.forEach((s, i) => tl.to(q(`.m${i}.ball`), { x: 300 - s.x, y: 300 - s.y, duration: 0.75, ease: "back.in(1.1)" }, 4.65));
     tl.to(q(".bond"), { opacity: 0, duration: 0.2 }, 4.65);
     tl.fromTo(q(".core"), { attr: { transform: "translate(300 300) scale(0)" } }, { attr: { transform: "translate(300 300) scale(1)" }, duration: 0.5, ease: "back.out(1.9)", immediateRender: true }, 5.3);
-    tl.to(q(".mol-box"), wide ? { x: () => -stage.offsetWidth * 0.27, scale: 0.82, duration: 0.9 } : { y: () => -stage.offsetHeight * 0.13, scale: 0.44, duration: 0.9 }, 5.95);
+    tl.to(q(".mol-box"), wide ? { x: () => -stage.offsetWidth * 0.27, scale: 0.82, duration: 0.9 } : { y: () => -stage.offsetHeight * 0.3, scale: 0.3, opacity: 0, duration: 0.7 }, 5.95);
     tl.to(q(".how-h1"), { opacity: 0, y: -30, duration: 0.35 }, 5.7);
-    show(tl, q(".grow"), wide ? { opacity: 0, x: 260 } : { opacity: 0, y: 160 }, { opacity: 1, x: 0, y: 0, duration: 0.8, ease: "power2.out" }, 6.2);
-    show(tl, q(".grow-b i"), { scaleY: 0 }, { scaleY: 1, duration: 0.45, stagger: 0.09, ease: "power2.out" }, 6.7);
-    show(tl, q(".grow-b b"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.36 }, 6.85);
-    count(tl, q("[data-g]")[0], 480000, 6.7, { dur: 1.45, fmt: usd });
-    tl.to({}, { duration: 0.9 }, 8.2);
+    show(tl, q(".shift"), wide ? { opacity: 0, x: 220 } : { opacity: 0, y: 140 }, { opacity: 1, x: 0, y: 0, duration: 0.6, ease: "power2.out" }, 6.0);
+    q(".shift li").forEach((li, i) => {
+      const [old, now] = [li.querySelector("u"), li.querySelector("span")], at = 6.6 + i * 0.24;
+      show(tl, old, { backgroundSize: "0% 2px", opacity: 1 }, { backgroundSize: "100% 2px", opacity: 0.66, duration: 0.25, ease: "none" }, at);
+      show(tl, now, { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.3, ease: "back.out(1.6)" }, at + 0.12);
+    });
+    show(tl, q(".shift figure"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35 }, 7.8);
+    tl.to({}, { duration: 0.7 }, 8.2);
   });
   return (
     <section ref={root} className="how" id="how">
@@ -58,11 +68,10 @@ export default function HowItWorks() {
           </svg>
         </div></div>
         <ol className="how-cap">{STEPS.map((s) => <li key={s.t}><b>{s.t}.</b> {s.s}</li>)}</ol>
-        <div className="grow">
-          <h3><span data-g>$480,000</span> more a year.</h3>
-          <p>That's what 4 more deals a month at $10,000 each adds up to.</p>
-          <div className="grow-b" aria-hidden="true">{Array.from({ length: MONTHS }, (_, i) => <div key={i}>{(i + 1) % 3 === 0 && <b>${(i + 1) * 40}K</b>}<i style={{ height: `${((i + 1) / MONTHS) * 84}%` }} /></div>)}</div>
-          <p className="fine">An example, not a promise. Month 1 to month 12.</p>
+        <div className="shift">
+          <h3>What changes once it runs.</h3>
+          <ul>{SHIFT.map(([what, old, now]) => <li key={what}><b>{what}</b><s><u>{old}</u></s><span><Tick tone="green" />{now}</span></li>)}</ul>
+          <figure><blockquote>“They took over my systems and automated everything, which freed up my time to close more deals.”</blockquote><figcaption>Simon Davey, Vista Property Solutions</figcaption></figure>
         </div>
       </div>
     </section>

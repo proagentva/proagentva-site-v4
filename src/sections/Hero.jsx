@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Play } from "lucide-react";
-import { MARKET, SOURCES, VSL_ID } from "../content/site";
-import { gsap, useScene } from "../lib/motion";
+import { MARKET, SOURCES, STATS, VSL_ID } from "../content/site";
+import { calm, gsap, useIso, useScene } from "../lib/motion";
 import House from "../ui/House";
 import "./hero.css";
 
@@ -10,6 +10,21 @@ const LINES = [["Your", "next", "deal", "is"], ["already", "in", "your", "CRM."]
 function Ticker({ items, back }) {
   const row = (hide) => <ul aria-hidden={hide || undefined}>{items.map((m) => <li key={m.n}><b>{m.n}</b> {m.t}</li>)}</ul>;
   return <div className={`ticker ${back ? "back" : ""}`}><div>{row(false)}{row(true)}</div></div>;
+}
+
+// The final figures are in the page from the start; they count up once on load.
+function Stats() {
+  const ref = useRef(null);
+  useIso(() => {
+    if (calm()) return;
+    const tweens = [...ref.current.querySelectorAll("b span")].map((el, i) => {
+      const { n } = STATS[i], o = { v: 0 }, set = () => { el.textContent = o.v.toFixed(n % 1 ? 1 : 0); };
+      set();
+      return gsap.to(o, { v: n, duration: 1.3, delay: 0.7 + i * 0.12, ease: "power2.out", onUpdate: set });
+    });
+    return () => tweens.forEach((t) => t.progress(1).kill());
+  }, []);
+  return <ul ref={ref} className="stats">{STATS.map((s) => <li key={s.t}><b>{s.pre}<span>{s.n}</span>{s.post}</b>{s.t}</li>)}</ul>;
 }
 
 function Video() {
@@ -42,12 +57,15 @@ export default function Hero() {
           <h1 aria-label="Your next deal is already in your CRM. Nobody's calling it.">
             {LINES.map((l, i) => <span key={i} className={`line ${i === 2 ? "hot" : ""}`} aria-hidden="true">{l.map((t) => <span key={t} className="w"><span style={{ "--i": w++ }}>{t}</span></span>)}</span>)}
           </h1>
+          <p className="hero-sub">We manage lead response, follow-ups, marketing and technology for real estate investors — so you can focus on closing deals.</p>
           <div className="hero-act"><a className="btn amber" href="#audit">Get your free operations audit</a><a className="more" href="#vsl">Watch the video</a></div>
         </div>
-        <div className="tickers">
-          <Ticker items={MARKET.slice(0, 3)} /><Ticker items={MARKET.slice(2)} back />
+        <Stats />
+      </div>
+      <div className="tickers">
+          <Ticker items={MARKET.slice(0, 3)} />
+        <Ticker items={MARKET.slice(2)} back />
           <p className="src">Studies: {Object.values(SOURCES).map(([t, u], i) => <span key={t}>{i > 0 && ", "}<a href={u} target="_blank" rel="noopener noreferrer">{t}</a></span>)}</p>
-        </div>
       </div>
       <div className="vsl" id="vsl"><Video /></div>
     </section>

@@ -1,4 +1,4 @@
-.apps { position: relative; height: 760vh; }
+.apps { position: relative; height: 470vh; }
 .apps-stage { --w: min(30.5vw, (100vh - 136px) / 1.3, 580px); position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr minmax(0, 31vw) 1fr; align-items: center; justify-items: center; gap: 1.6vw; padding: 84px 2vw 12px; overflow: hidden; perspective: 1500px; }
 .glow-l, .glow-r { position: absolute; width: 62vw; height: 92vh; top: 4vh; border-radius: 50%; pointer-events: none; }
 .glow-l { left: -20vw; background: radial-gradient(closest-side, rgba(255, 122, 69, .34), transparent); }
@@ -60,7 +60,7 @@
 .chip { position: absolute; left: 0; top: 0; z-index: 5; margin: -26px 0 0 -100px; width: 200px; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 99px; background: var(--amber); color: #251503; font-size: 18px; font-weight: 600; box-shadow: 0 0 60px rgba(255, 181, 61, .6); opacity: 0; } .chip b { font: 850 22px/1 var(--display); }
 
 @media (max-width: 899px) {
-  .apps { height: 820vh; }
+  .apps { height: 500vh; }
   .apps-stage { --w: min(90vw, 47svh, 460px); grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 0; padding: 84px 20px 20px; }
   .words { grid-row: 1; min-height: 168px; } .slot { grid-area: 2 / 1; justify-self: center; align-self: center; } .say { align-self: start; }
   .say h2 { font-size: clamp(34px, 10.4vw, 56px); } .say p { margin-top: 12px; font-size: 17px; }

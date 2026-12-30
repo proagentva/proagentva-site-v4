@@ -16,6 +16,15 @@ export const MARKET = [
   { n: "~7x", t: "as likely to qualify a lead if you call within the hour", s: "hbr" },
 ];
 
+// Company figures from Saif's 4.2 brief. Before launch, each one needs a record
+// behind it: $1.3M+ and 110+ have none on file yet.
+export const STATS = [
+  { n: 7, post: "+", t: "years of industry experience" },
+  { n: 16, post: "+", t: "companies served" },
+  { n: 1.3, pre: "$", post: "M+", t: "client-side revenue" },
+  { n: 110, post: "+", t: "deals supported to close" },
+];
+
 export const CLIENTS = ["Executive Pro Home Buyers", "Taylor Made Property Solutions", "Executive Home Group", "Vista Property Solutions"];
 
 // `top` and `face` say how far down the frame the person is, in percent, so the

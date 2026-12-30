@@ -1,4 +1,4 @@
-.prob { position: relative; height: 470vh; }
+.prob { position: relative; height: 315vh; }
 .prob-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; padding: 0 20px; }
 .prob-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(44% 50% at 50% 50%, rgba(255, 122, 69, .13), transparent 72%); }
 .prob-a, .prob-b { grid-area: 1 / 1; position: relative; z-index: 2; text-align: center; }
@@ -10,5 +10,5 @@
 .call svg { background: rgba(240, 80, 70, .22); color: #FF8A7A; } .task svg { background: rgba(255, 181, 61, .2); color: var(--amber); }
 .bub { display: block; max-width: 270px; padding: 17px 21px; border-radius: 24px 24px 5px 24px; background: linear-gradient(150deg, #4B97FB, #1F67D3); color: #fff; font-size: 19px; font-weight: 550; } .bub small { display: block; margin-top: 6px; font-size: 14px; color: #D6E7FF; font-weight: 450; }
 .note { padding: 26px 24px 30px; border-radius: 4px; background: #FFD977; color: #3A2703; font-size: 25px; font-weight: 700; font-style: italic; } .vm { background: #21406F; color: #fff; font-size: 20px; font-weight: 650; border-radius: 99px; } .sheet, .pad { font-weight: 600; color: #DCE6F7; } .sheet svg { background: rgba(110, 190, 90, .22); color: #A9E07F; }
-@media (max-width: 899px) { .prob-a, .huge { font-size: clamp(46px, min(14.4vw, 11svh), 104px); } }
+@media (max-width: 899px) { .prob { height: 290vh; } .prob-a, .huge { font-size: clamp(46px, min(14.4vw, 11svh), 104px); } }
 .still.prob { height: auto; } .still .prob-stage { position: relative; min-height: 100vh; height: auto; padding-block: 120px; } .still .prob-b { grid-area: 2 / 1; margin-top: 80px; } .still .bit-slot { left: var(--sx); top: var(--sy); opacity: .3; }

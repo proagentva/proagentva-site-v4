@@ -18,8 +18,8 @@ h2 { font-size: clamp(44px, 6.3vw, 112px); }
 .house .tick { fill: none; stroke: #120B02; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 .wrap { width: min(1320px, 100% - 48px); margin-inline: auto; }
-.sec { padding: clamp(110px, 12vw, 200px) 0; position: relative; }
-.head { max-width: 1000px; margin-bottom: clamp(48px, 6vw, 96px); } .head p { margin-top: 22px; font-size: clamp(18px, 1.5vw, 23px); max-width: 38em; }
+.sec { padding: clamp(72px, 7.4vw, 124px) 0; position: relative; }
+.head { max-width: 1000px; margin-bottom: clamp(32px, 3.6vw, 58px); } .head p { margin-top: 22px; font-size: clamp(18px, 1.5vw, 23px); max-width: 38em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: fixed; z-index: 60; left: 16px; top: -80px; padding: 12px 20px; border-radius: 12px; background: #fff; color: #06080E; } .skip:focus { top: 16px; }
 .btn { display: inline-flex; justify-content: center; align-items: center; min-height: 60px; padding: 14px 30px; border-radius: 18px; font: 750 18px/1.2 var(--text); text-align: center; text-decoration: none; transition: transform .2s, box-shadow .2s; }
