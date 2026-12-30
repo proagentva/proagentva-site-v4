@@ -1,15 +1,12 @@
-# Pro Agent VA — version 4
+# Pro Agent VA website, version 4
 
-Dark, scroll-driven homepage. In progress: only the own-apps section (Get ARV and CRM Pro) is built. The full brief is in the Project as `claude/website-v4-brief.md`.
+Dark, scroll-driven homepage. Vite, React, GSAP ScrollTrigger. Pushing to `main` updates https://proagentva-site-v4.vercel.app
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+- `src/App.jsx`: section order
+- `src/sections/`: one file per section, with its own CSS
+- `src/content/site.js`: clients, reviews, team, market stats with sources, and `VSL_ID` (put the sales video's YouTube ID here)
+- `src/lib/motion.js`: helpers for the scroll scenes. With reduced motion turned on, every scene shows its finished state.
 
-- `src/sections/OwnApps.jsx` — the scene and its timeline. Positions on the timeline run from 0 to about 14.8.
-- `src/sections/GetArv.jsx`, `CrmPro.jsx` — the two windows. All sizes are in em, so a window scales as one piece. All data is sample data.
-- `src/lib/motion.js` — GSAP setup, counting numbers, typed text
+Sample data: Get ARV, CRM Pro, the call recording, text campaign, Meta ads and workflow windows. All are labelled on the page.
 
-Every push to `main` updates https://proagentva-site-v4.vercel.app. It carries `noindex`.
+Before launch: remove `noindex` in `index.html`, set `VITE_GA4_ID` and `VITE_META_PIXEL_ID`, send one real test through the audit form.

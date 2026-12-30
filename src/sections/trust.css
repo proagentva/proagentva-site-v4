@@ -1,0 +1,15 @@
+.trust { padding: clamp(80px, 7vw, 110px) 0 0; text-align: center; overflow: clip; }
+.strip { overflow: clip; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.strip > div { display: flex; width: max-content; animation: slide 60s linear infinite; } .strip ul { display: flex; }
+.strip li { display: flex; align-items: center; gap: 14px; padding: 0 38px; font: 780 clamp(18px, 1.7vw, 26px)/1 var(--display); letter-spacing: -.02em; white-space: nowrap; color: #E4ECFA; } .strip .house { width: 30px; height: 30px; }
+.trust h2 { margin: clamp(70px, 6vw, 96px) auto 0; padding: 0 20px; max-width: 11em; }
+.map-wrap { position: relative; perspective: 1300px; width: min(1180px, 100% - 24px); margin: -30px auto 0; } .map-wrap::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 50% at 60% 50%, rgba(44, 125, 235, .28), transparent 72%); }
+.map { position: relative; display: block; width: 100%; overflow: visible; }
+.st { fill: #0E1526; stroke: #2A3A5C; stroke-width: 1; }
+.lit { fill: #2C7DEB; stroke: #A9CDFF; stroke-width: 1.6; } .halo { fill: #3E8FFF; animation: breathe 3.4s ease-in-out infinite; } .st-on:nth-of-type(3n) .halo { animation-delay: -1.1s; } .st-on:nth-of-type(3n+1) .halo { animation-delay: -2.2s; }
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.pin path { stroke: #0A1122; stroke-width: 1; } .pin .a { fill: var(--amber); } .pin .o { fill: var(--orange); }
+.pin text { font: 750 15px var(--text); fill: #fff; paint-order: stroke; stroke: #0A1734; stroke-width: 5px; stroke-linejoin: round; }
+.says { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px; width: min(1180px, 100% - 48px); margin: 20px auto 0; }
+.says blockquote { font: italic 500 clamp(22px, 2vw, 30px)/1.35 var(--text); color: #fff; text-wrap: balance; } .says figcaption { margin-top: 16px; font-size: 16px; }
+@media (max-width: 899px) { .map-wrap { margin-top: 14px; } .says { grid-template-columns: 1fr; gap: 46px; margin-top: 40px; } .pin text { font-size: 24px; } .strip li { padding: 0 24px; } }

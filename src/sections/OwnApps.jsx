@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { calm, count, gsap, ScrollTrigger, type, useIso } from "../lib/motion";
+import { calm, count, gsap, ScrollTrigger, type, useIso, whenNear } from "../lib/motion";
 import GetArv, { ADDRESS } from "./GetArv";
 import CrmPro from "./CrmPro";
 import "./own-apps.css";
@@ -13,6 +13,7 @@ export default function OwnApps() {
 
   useIso(() => {
     if (calm()) { root.current.classList.add("still"); return; }
+    return whenNear(root.current, () => {
     const q = gsap.utils.selector(root);
     const el = (s) => q(s)[0];
     const mm = gsap.matchMedia(root);
@@ -115,6 +116,7 @@ export default function OwnApps() {
     });
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => mm.revert();
+    });
   }, []);
 
   return (

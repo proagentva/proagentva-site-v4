@@ -10,6 +10,6 @@ export default function House({ tone = "blue", className = "", children, ...rest
   );
 }
 
-export function Check({ tone = "blue" }) {
-  return <House tone={tone} className="check"><path className="tick" d="m8 13.6 2.8 2.8 5.3-5.6" /></House>;
+export function Tick({ tone = "amber" }) {
+  return <House tone={tone} className="tickh"><path className="tick" d="m8 13.6 2.8 2.8 5.3-5.6" /></House>;
 }
