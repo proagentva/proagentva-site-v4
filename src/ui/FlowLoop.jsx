@@ -38,12 +38,13 @@ export default function FlowLoop({ drive }) {
     let W = 0, H = 0, dpr = 1, on = false, ready = 0, hidden = null;
     // One soft dot per colour step, drawn once and reused.
     const dots = Array.from({ length: 13 }, (_, i) => {
-      const c = document.createElement("canvas"); c.width = 96; c.height = 32;
+      const c = document.createElement("canvas"); c.width = 128; c.height = 32;
       const g = c.getContext("2d"), col = mix(tint(i / 12), [255, 255, 255], 0.45), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
       f.addColorStop(0, "#fff"); f.addColorStop(0.3, rgb(col, 0.95)); f.addColorStop(1, rgb(tint(i / 12), 0)); g.fillStyle = f;
       // The head sits on the right, with a tail fading out to the left.
       g.save(); g.translate(48, 0); g.scale(3, 1); g.translate(-16, 0); g.globalAlpha = 0.55; g.fillRect(0, 0, 32, 32); g.restore();
-      g.clearRect(80, 0, 16, 32); g.translate(64, 0); g.fillRect(0, 0, 32, 32);
+      g.clearRect(80, 0, 48, 32); g.translate(64, 0); g.fillRect(0, 0, 32, 32);
+      g.translate(32, 0); g.fillRect(0, 0, 32, 32); // a plain round glow for the leading tip
       return c;
     });
     const haze = document.createElement("canvas"), hz = haze.getContext("2d");
@@ -53,6 +54,7 @@ export default function FlowLoop({ drive }) {
       // Before it is needed the sign is drawn once per frame, a bit more each time,
       // but kept invisible. That gets the graphics card ready without a hitch.
       const idle = drive.grow <= 0.002, grow = idle ? 1 : drive.grow, { spin } = drive, step = idle ? ++ready / 6 : 9;
+      if (idle && ready > 30) return;
       if (hidden !== idle) { hidden = idle; cv.style.opacity = idle ? 0.004 : 1; }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       if (!W) return;
@@ -90,7 +92,7 @@ export default function FlowLoop({ drive }) {
           // Each spark is a small comet, turned to face the way it's going.
           const [x, y, d, u, dx, dy] = place(s, p.off * T * 0.36), r = T * 0.1 * p.r * d;
           ctx.setTransform(dpr * dx, dpr * dy, -dpr * dy, dpr * dx, (W / 2 + x) * dpr, (H / 2 + y) * dpr);
-          ctx.drawImage(dots[Math.round(u * 12)], -r * 5, -r, r * 6, r * 2);
+          ctx.drawImage(dots[Math.round(u * 12)], 0, 0, 96, 32, -r * 5, -r, r * 6, r * 2);
         }
         ctx.setTransform(dpr, 0, 0, dpr, (W / 2) * dpr, (H / 2) * dpr);
       }
@@ -104,7 +106,7 @@ export default function FlowLoop({ drive }) {
         ctx.save(); ctx.translate(x - 12 * k, y - 12 * k); ctx.scale(k, k); ctx.strokeStyle = rgb(mix(c, [6, 14, 40], 0.42)); ctx.lineWidth = 2.7; ctx.stroke(icons[i % 6]); ctx.restore();
       }
       // A bright head leads the stream while it is still pouring out.
-      if (end < N) { const [x, y] = pts[end], u = Math.round(((pts[end][3] + 1) / 2) * 12); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; for (const r of [T * 1.5, T * 0.8]) ctx.drawImage(dots[u], 64, 0, 32, 32, x - r, y - r, r * 2, r * 2); }
+      if (end < N) { const [x, y] = pts[end], u = Math.round(((pts[end][3] + 1) / 2) * 12); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; for (const r of [T * 1.5, T * 0.8]) ctx.drawImage(dots[u], 96, 0, 32, 32, x - r, y - r, r * 2, r * 2); }
       ctx.globalAlpha = 1;
     };
 
