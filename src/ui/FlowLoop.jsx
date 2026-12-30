@@ -35,7 +35,7 @@ export default function FlowLoop({ drive }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current, ctx = cv.getContext("2d"), still = calm(), icons = ICONS.map((d) => new Path2D(d));
-    let W = 0, H = 0, dpr = 1, on = false;
+    let W = 0, H = 0, dpr = 1, on = false, ready = 0, hidden = null;
     // One soft dot per colour step, drawn once and reused.
     const dots = Array.from({ length: 13 }, (_, i) => {
       const c = document.createElement("canvas"); c.width = 96; c.height = 32;
@@ -50,9 +50,12 @@ export default function FlowLoop({ drive }) {
     const size = () => { dpr = Math.min(window.devicePixelRatio || 1, 1.25); W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; haze.width = Math.ceil(W / 7); haze.height = Math.ceil(H / 7); };
 
     const draw = (time) => {
-      const { grow, spin } = drive;
+      // Before it is needed the sign is drawn once per frame, a bit more each time,
+      // but kept invisible. That gets the graphics card ready without a hitch.
+      const idle = drive.grow <= 0.002, grow = idle ? 1 : drive.grow, { spin } = drive, step = idle ? ++ready / 6 : 9;
+      if (hidden !== idle) { hidden = idle; cv.style.opacity = idle ? 0.004 : 1; }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      if (grow <= 0.002 || !W) return;
+      if (!W) return;
       ctx.setTransform(dpr, 0, 0, dpr, W / 2 * dpr, H / 2 * dpr);
       const A = W * 0.34, T = W * 0.054, sway = still ? 0 : Math.sin(time * 0.6) * 0.16;
       const cy = Math.cos(spin + sway), sy = Math.sin(spin + sway), tx = 0.2, cx = Math.cos(tx), sx = Math.sin(tx);
@@ -68,12 +71,12 @@ export default function FlowLoop({ drive }) {
       hz.lineCap = hz.lineJoin = "round"; hz.strokeStyle = paint; hz.globalCompositeOperation = "lighter";
       hz.beginPath(); for (let i = 0; i <= end; i++) hz[i ? "lineTo" : "moveTo"](pts[i][0], pts[i][1]);
       for (let k = 0; k < 12; k++) { hz.lineWidth = T * (0.9 + k * 0.36); hz.globalAlpha = 0.075 * (1 - k / 13); hz.stroke(); }
-      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; ctx.imageSmoothingQuality = "high"; ctx.drawImage(haze, -W / 2, -H / 2, W, H);
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; ctx.imageSmoothingQuality = "high"; if (step > 1) ctx.drawImage(haze, -W / 2, -H / 2, W, H);
       // The far half first, so the sign crosses over itself. The near half overlaps
       // it by one step, which hides the join.
       const q = N / 4, far = cy >= 0 ? [[q, 3 * q]] : [[0, q], [3 * q, N]], near = cy >= 0 ? [[0, q], [3 * q, N]] : [[q, 3 * q]];
       const place = (s, off) => { const f = s * N, i = Math.min(N - 1, Math.floor(f)), u = f - i, a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a[0] + dx * u - (dy / l) * off, a[1] + dy * u + (dx / l) * off, a[2], (a[3] + 1) / 2, dx / l, dy / l]; };
-      for (const part of [far, near]) {
+      for (const part of step > 2 ? [far, near] : []) {
         const runs = part.map(([a, b]) => (part === near ? [Math.max(0, a - 1), Math.min(b + 1, end, N)] : [a, Math.min(b, end)])).filter(([a, b]) => b > a);
         ctx.globalCompositeOperation = "source-over";
         runs.forEach(([a, b]) => line(a, b, paint, T, 1)); runs.forEach(([a, b]) => line(a, b, deep, T * 0.86, 1));
@@ -81,7 +84,7 @@ export default function FlowLoop({ drive }) {
         runs.forEach(([a, b]) => { line(a, b, paint, T * 0.5, 0.3); line(a, b, paint, T * 0.24, 0.35); line(a, b, pale, T * 0.07, 0.75, T * 0.31); });
         const here = (s) => s * N <= end && runs.some(([a, b]) => s * N >= a && s * N <= b);
         ctx.globalAlpha = 1;
-        for (const p of BITS) {
+        for (const p of step > 3 ? BITS : []) {
           const s = (p.s + time * 0.062 * p.v) % 1;
           if (!here(s)) continue;
           // Each spark is a small comet, turned to face the way it's going.
@@ -90,15 +93,15 @@ export default function FlowLoop({ drive }) {
           ctx.drawImage(dots[Math.round(u * 12)], -r * 5, -r, r * 6, r * 2);
         }
         ctx.setTransform(dpr, 0, 0, dpr, (W / 2) * dpr, (H / 2) * dpr);
-        // The work itself: calls, texts, houses, money, email, done.
-        ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-        for (let i = 0; i < 12; i++) {
-          const s = (i / 12 + time * 0.034) % 1;
-          if (!here(s)) continue;
-          const [x, y, d, u] = place(s, 0), r = T * 0.47 * d, c = tint(u < 0.5 ? u * 0.55 : 1 - (1 - u) * 0.55), k = (r * 1.12) / 24;
-          ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-          ctx.save(); ctx.translate(x - 12 * k, y - 12 * k); ctx.scale(k, k); ctx.strokeStyle = rgb(mix(c, [6, 14, 40], 0.42)); ctx.lineWidth = 2.7; ctx.stroke(icons[i % 6]); ctx.restore();
-        }
+      }
+      // The work itself: calls, texts, houses, money, email, done.
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+      for (let i = 0; i < 12 && step > 3; i++) {
+        const s = (i / 12 + time * 0.034) % 1;
+        if (s * N > end) continue;
+        const [x, y, d, u] = place(s, 0), r = T * 0.47 * d, c = tint(u < 0.5 ? u * 0.55 : 1 - (1 - u) * 0.55), k = (r * 1.12) / 24;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.save(); ctx.translate(x - 12 * k, y - 12 * k); ctx.scale(k, k); ctx.strokeStyle = rgb(mix(c, [6, 14, 40], 0.42)); ctx.lineWidth = 2.7; ctx.stroke(icons[i % 6]); ctx.restore();
       }
       // A bright head leads the stream while it is still pouring out.
       if (end < N) { const [x, y] = pts[end], u = Math.round(((pts[end][3] + 1) / 2) * 12); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 1; for (const r of [T * 1.5, T * 0.8]) ctx.drawImage(dots[u], 64, 0, 32, 32, x - r, y - r, r * 2, r * 2); }
@@ -108,12 +111,9 @@ export default function FlowLoop({ drive }) {
     size();
     const ro = new ResizeObserver(() => { size(); if (still) draw(2); }); ro.observe(cv);
     if (still) { drive.grow = 1; drive.spin = 0; draw(2); return () => ro.disconnect(); }
-    // Draw it once while it is still off screen, so its first appearance is smooth.
-    const warm = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; warm.disconnect(); const g = drive.grow; drive.grow = 1; draw(0); drive.grow = g; }, { rootMargin: "200% 0px" });
-    warm.observe(cv);
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting === on) return; on = e.isIntersecting; gsap.ticker[on ? "add" : "remove"](draw); });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting === on) return; on = e.isIntersecting; gsap.ticker[on ? "add" : "remove"](draw); }, { rootMargin: "60% 0px" });
     io.observe(cv);
-    return () => { ro.disconnect(); warm.disconnect(); io.disconnect(); gsap.ticker.remove(draw); };
+    return () => { ro.disconnect(); io.disconnect(); gsap.ticker.remove(draw); };
   }, [drive]);
   return <canvas ref={ref} className="loop" aria-hidden="true" />;
 }
