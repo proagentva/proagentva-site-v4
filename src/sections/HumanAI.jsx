@@ -30,10 +30,14 @@ export default function HumanAI() {
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      try { await Promise.all(NAMES.map(async (n) => { const im = new Image(); im.src = `/hands/${set}-${n}.webp`; await im.decode(); img[n] = im; })); } catch { return; }
+      // One at a time, so decoding never holds up the scroll.
+      try {
+        const files = NAMES.map((n) => fetch(`/hands/${set}-${n}.webp`).then((r) => r.blob()));
+        for (let i = 0; i < NAMES.length && !dead; i++) img[NAMES[i]] = await createImageBitmap(await files[i]);
+      } catch { return; }
       if (dead) return;
       ready = true; q(".hands img")[0].style.visibility = "hidden"; draw();
-    }, { rootMargin: "250% 0px" });
+    }, { rootMargin: "500% 0px" });
     io.observe(el);
 
     const tl = scrubbed(el);
@@ -44,7 +48,7 @@ export default function HumanAI() {
     show(tl, q(".duo-l li"), { opacity: 0, x: wide ? -50 : -20 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.16, ease: "power2.out" }, 2.5);
     show(tl, q(".duo-r li"), { opacity: 0, x: wide ? 50 : 20 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.16, ease: "power2.out" }, 2.6);
     tl.to({}, { duration: 0.8 }, 4.4);
-    return () => { dead = true; io.disconnect(); };
+    return () => { dead = true; io.disconnect(); Object.values(img).forEach((b) => b.close()); };
   });
   return (
     <section ref={root} className="hai" id="ai">

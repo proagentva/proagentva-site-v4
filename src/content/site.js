@@ -21,7 +21,7 @@ export const CLIENTS = ["Executive Pro Home Buyers", "Taylor Made Property Solut
 // `top` and `face` say how far down the frame the person is, in percent, so the
 // crop shows them and leaves out the captions burned into the video.
 export const VIDEOS = [
-  { name: "Ryan Byrd", role: "Executive Pro Home Buyers", id: "RoUD_lPQTaY", top: 13, short: "Much easier now.", quote: ["Before Pro Agent VA, we were definitely in a bottleneck with our wholesaling company. ", "Much easier now.", ""] },
+  { name: "Ryan Byrd", role: "Executive Pro Home Buyers", id: "RoUD_lPQTaY", top: 4, short: "Much easier now.", quote: ["Before Pro Agent VA, we were definitely in a bottleneck with our wholesaling company. ", "Much easier now.", ""] },
   { name: "Norman Taylor", role: "Co-owner, sellmymdhousefast.com", id: "Tb2PbMV-I18", top: 2, short: "Communication is top-notch.", quote: ["The best part of this was they were able to do that ", "without me being there.", " Communication is top-notch."] },
   { name: "Rebecca Garcia", role: "Realtor, Coldwell Banker", id: "CwO6wLiohFU", top: 26, short: "We're getting a steady flow of leads directly into our CRM…", quote: ["We're getting ", "a steady flow of leads", " directly into our CRM, and many of those leads have turned into real opportunities and deals."] },
 ];
